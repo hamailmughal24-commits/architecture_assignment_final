@@ -15,7 +15,6 @@ import view.DepotManagerFrame;
 import javax.swing.*;
 
 /** Application entry point: wires up the model, controller and view. */
-@SuppressWarnings("unused")
 public class DepotManagerApp {
 
     /**
@@ -28,6 +27,29 @@ public class DepotManagerApp {
      * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
-        // TODO: implement this method as described in the Javadoc above.
+    	
+        final ParcelMap parcelMap = new ParcelMap();
+        final CustomerQueue customerQueue = new CustomerQueue();
+        final Worker worker = new Worker("Depot Worker");
+        final DepotController controller = new DepotController(parcelMap, customerQueue, worker);
+
+        try {
+            controller.loadParcelsFromFile("data/parcels.txt");
+        } catch (Exception e) {
+            System.err.println("Warning: could not load parcels: " + e.getMessage());
+        }
+
+        try {
+            controller.loadCustomersFromFile("data/customers.txt");
+        } catch (Exception e) {
+            System.err.println("Warning: could not load customers: " + e.getMessage());
+        }
+
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                new DepotManagerFrame(controller);
+            }
+        });
     }
 }
