@@ -23,7 +23,12 @@ public class ProcessingPanel extends JPanel {
      * processing of a customer.
      */
     public ProcessingPanel() {
-        // TODO: implement this constructor as described in the Javadoc above.
+        setLayout(new BorderLayout());
+        setBorder(BorderFactory.createTitledBorder("Last processing result"));
+        detailsArea.setEditable(false);
+        detailsArea.setLineWrap(true);
+        detailsArea.setWrapStyleWord(true);
+        add(new JScrollPane(detailsArea), BorderLayout.CENTER);
     }
 
     /**
@@ -34,6 +39,18 @@ public class ProcessingPanel extends JPanel {
      * @param result the result to show (may be null)
      */
     public void showResult(ProcessingResult result) {
-        // TODO: implement this method as described in the Javadoc above.
+        if (result == null) {
+            detailsArea.setText("");
+            return;
+        }
+        if (result.isSuccess()) {
+            detailsArea.setText(
+                    "Customer: " + result.getCustomer().getName() + "\n"
+                            + "Parcel: " + result.getParcel().getId() + "\n"
+                            + "Fee: £" + result.getFee() + "\n"
+                            + result.getMessage());
+        } else {
+            detailsArea.setText(result.getMessage());
+        }
     }
 }
