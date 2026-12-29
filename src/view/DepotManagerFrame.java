@@ -20,6 +20,10 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
 
     private static final long serialVersionUID = 1L;
 
+    static {
+        UiStyle.installLookAndFeel();
+    }
+
     private DepotController controller;
     private final ParcelListPanel parcelListPanel = new ParcelListPanel();
     private final CustomerQueuePanel customerQueuePanel = new CustomerQueuePanel();
@@ -38,33 +42,83 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
 
         setTitle("Depot Manager");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout(8, 8));
+        getContentPane().setBackground(UiStyle.BG);
+        setLayout(new BorderLayout());
 
-        JPanel centre = new JPanel(new GridLayout(1, 2, 8, 8));
+        add(createHeader(), BorderLayout.NORTH);
+
+        JPanel body = new JPanel(new BorderLayout(16, 16));
+        body.setOpaque(false);
+        body.setBorder(BorderFactory.createEmptyBorder(16, 18, 18, 18));
+
+        JPanel centre = new JPanel(new GridLayout(1, 2, 16, 16));
+        centre.setOpaque(false);
         centre.add(parcelListPanel);
         centre.add(customerQueuePanel);
 
-        JPanel south = new JPanel(new BorderLayout(8, 8));
+        JPanel south = new JPanel(new BorderLayout(16, 16));
+        south.setOpaque(false);
         south.add(processingPanel, BorderLayout.CENTER);
         south.add(new ControlPanel(controller, processingPanel), BorderLayout.SOUTH);
 
-        add(centre, BorderLayout.CENTER);
-        add(south, BorderLayout.SOUTH);
+        body.add(centre, BorderLayout.CENTER);
+        body.add(south, BorderLayout.SOUTH);
+        add(body, BorderLayout.CENTER);
 
         onDepotUpdated();
 
-        setSize(900, 600);
+        setSize(1080, 720);
+        setMinimumSize(new Dimension(920, 620));
         setLocationRelativeTo(null);
         setVisible(true);
     }
 
+    private JPanel createHeader() {
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(UiStyle.NAVY);
+        header.setBorder(BorderFactory.createEmptyBorder(16, 22, 16, 22));
+
+        JLabel title = new JLabel("Depot Manager");
+        title.setFont(UiStyle.TITLE);
+        title.setForeground(Color.WHITE);
+
+        JLabel subtitle = new JLabel("Collection desk  ·  serve the queue and release parcels");
+        subtitle.setFont(UiStyle.SUBTITLE);
+        subtitle.setForeground(new Color(0xC5D4E4));
+
+        JPanel titles = new JPanel();
+        titles.setOpaque(false);
+        titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
+        titles.add(title);
+        titles.add(Box.createVerticalStrut(4));
+        titles.add(subtitle);
+
+        JLabel mark = new JLabel("DM");
+        mark.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        mark.setForeground(UiStyle.NAVY_DEEP);
+        mark.setOpaque(true);
+        mark.setBackground(new Color(0xD6E4F0));
+        mark.setHorizontalAlignment(SwingConstants.CENTER);
+        mark.setPreferredSize(new Dimension(46, 46));
+        mark.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+
+        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
+        brand.setOpaque(false);
+        brand.add(mark);
+        brand.add(titles);
+        header.add(brand, BorderLayout.WEST);
+        return header;
+    }
+
     /**
      * Called by the controller whenever the model changes: refreshes the
-     * parcel list and customer queue panels from the controller's model.
+     * parcel list, customer queue and current processing panels from the
+     * controller's model.
      */
     @Override
     public void onDepotUpdated() {
         parcelListPanel.refresh(controller.getParcelMap());
         customerQueuePanel.refresh(controller.getCustomerQueue());
+        processingPanel.showResult(controller.getLastProcessingResult());
     }
 }

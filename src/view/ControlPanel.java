@@ -35,8 +35,12 @@ public class ControlPanel extends JPanel {
      * @param processingPanel the panel in which to show each processing result
      */
     public ControlPanel(final DepotController controller, final ProcessingPanel processingPanel) {
-        setLayout(new FlowLayout(FlowLayout.CENTER));
-        setBorder(BorderFactory.createTitledBorder("Controls"));
+        setLayout(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        setOpaque(false);
+        setBorder(BorderFactory.createEmptyBorder(2, 0, 0, 0));
+
+        UiStyle.stylePrimaryButton(processNextButton);
+        UiStyle.styleSecondaryButton(endDayButton);
 
         processNextButton.addActionListener(new ActionListener() {
             @Override
@@ -53,20 +57,20 @@ public class ControlPanel extends JPanel {
                     controller.endDay("end_of_day_report.txt", "depot_log.txt");
                     JOptionPane.showMessageDialog(
                             ControlPanel.this,
-                            "End of day complete.\nReport: end_of_day_report.txt\nLog: depot_log.txt",
-                            "End Day",
+                            "The working day is closed.\n\nReport written to end_of_day_report.txt\nLog written to depot_log.txt",
+                            "End of day",
                             JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(
                             ControlPanel.this,
-                            "Failed to end day: " + ex.getMessage(),
+                            "The day could not be closed.\n\n" + ex.getMessage(),
                             "End Day Error",
                             JOptionPane.ERROR_MESSAGE);
                 }
             }
         });
 
-        add(processNextButton);
         add(endDayButton);
+        add(processNextButton);
     }
 }
