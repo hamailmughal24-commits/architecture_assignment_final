@@ -38,6 +38,7 @@ public class DepotController {
     private ParcelMap parcelMap;
     private CustomerQueue customerQueue;
     private Worker worker;
+    private ProcessingResult lastProcessingResult;
     private final List<DepotListener> listeners = new ArrayList<>();
 
     /**
@@ -105,6 +106,14 @@ public class DepotController {
     }
 
     /**
+     * @return the result of the most recent call to processNextCustomer(),
+     *         or null if no customer has been processed yet
+     */
+    public ProcessingResult getLastProcessingResult() {
+        return lastProcessingResult;
+    }
+
+    /**
      * Adds a parcel to the depot, records the event "Parcel [id] added to
      * depot" in the Log, and notifies all listeners.
      *
@@ -136,9 +145,9 @@ public class DepotController {
      * @return the ProcessingResult produced by the worker
      */
     public ProcessingResult processNextCustomer() {
-        ProcessingResult result = worker.processNextCustomer(customerQueue, parcelMap);
+        lastProcessingResult = worker.processNextCustomer(customerQueue, parcelMap);
         notifyListeners();
-        return result;
+        return lastProcessingResult;
     }
 
     /**
